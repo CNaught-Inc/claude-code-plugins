@@ -7,3 +7,5 @@ node_modules/
 
 # Type declarations Claude Code lays beside a mod it hot-reloads
 plugins/*/.claude-plugin/types/
+# ...and the tsconfig.json it writes there, which extends those declarations
+plugins/carbonlog-mod/tsconfig.json
