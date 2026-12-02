@@ -59,7 +59,7 @@ const ANTHROPIC_LARGE_BASE = {
     cif: 0.3
 } as const;
 
-const MODEL_CONFIGS: Record<string, ModelConfig> = {
+const MODEL_CONFIG_TABLE = {
     // Haiku models
     'claude-3-haiku-20240307': {
         ...ANTHROPIC_LARGE_BASE,
@@ -137,13 +137,16 @@ const MODEL_CONFIGS: Record<string, ModelConfig> = {
         medianTps: 59,
         medianTtftSeconds: 0.88
     }
-};
+} satisfies Record<string, ModelConfig>;
+
+/** Lookup by any model ID string; absent for IDs not in the table. */
+const MODEL_CONFIGS: Record<string, ModelConfig | undefined> = MODEL_CONFIG_TABLE;
 
 /** Family-level fallback configs for unrecognized model IDs */
-const FAMILY_DEFAULTS: Record<string, ModelConfig> = {
-    haiku: { ...MODEL_CONFIGS['claude-haiku-4-5-20251001'], displayName: 'Unknown Haiku' },
-    sonnet: { ...MODEL_CONFIGS['claude-sonnet-4-5-20250929'], displayName: 'Unknown Sonnet' },
-    opus: { ...MODEL_CONFIGS['claude-opus-4-1-20250805'], displayName: 'Unknown Opus' }
+const FAMILY_DEFAULTS: Record<'haiku' | 'sonnet' | 'opus', ModelConfig> = {
+    haiku: { ...MODEL_CONFIG_TABLE['claude-haiku-4-5-20251001'], displayName: 'Unknown Haiku' },
+    sonnet: { ...MODEL_CONFIG_TABLE['claude-sonnet-4-5-20250929'], displayName: 'Unknown Sonnet' },
+    opus: { ...MODEL_CONFIG_TABLE['claude-opus-4-1-20250805'], displayName: 'Unknown Opus' }
 };
 
 const DEFAULT_MODEL_CONFIG: ModelConfig = {
@@ -157,14 +160,16 @@ const DEFAULT_MODEL_CONFIG: ModelConfig = {
  * Falls back to family-based config, then to Sonnet-level defaults.
  */
 export function getModelConfig(modelId: string): ModelConfig {
-    if (MODEL_CONFIGS[modelId]) {
-        return MODEL_CONFIGS[modelId];
+    const exact = MODEL_CONFIGS[modelId];
+    if (exact) {
+        return exact;
     }
 
     // Strip date suffix (e.g. claude-opus-4-5-20251101 → claude-opus-4-5)
     const versionless = modelId.replace(/-\d{8}$/, '');
-    if (versionless !== modelId && MODEL_CONFIGS[versionless]) {
-        return MODEL_CONFIGS[versionless];
+    const versionlessConfig = versionless !== modelId ? MODEL_CONFIGS[versionless] : undefined;
+    if (versionlessConfig) {
+        return versionlessConfig;
     }
 
     const lowerModel = modelId.toLowerCase();

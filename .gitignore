@@ -4,3 +4,6 @@ node_modules/
 .turbo/
 *.tsbuildinfo
 .install-version
+
+# Type declarations Claude Code lays beside a mod it hot-reloads
+plugins/*/.claude-plugin/types/

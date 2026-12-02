@@ -1,0 +1,7 @@
+{
+    "name": "carbonlog-mod",
+    "version": "0.1.0",
+    "description": "Prototype: carbonlog as a Claude Code mod. Per-request CO2 from live usage, shown in the status line (terminal) or above the prompt (desktop, VS Code, mobile).",
+    "types": "./types/index.d.ts",
+    "author": { "name": "CNaught" }
+}
